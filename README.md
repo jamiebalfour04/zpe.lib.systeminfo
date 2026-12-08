@@ -11,15 +11,14 @@
 <h2>Installation</h2>
 
 <p>
-  Install <strong>zpe.lib.systeminfo.jar</strong> in ZPE's plugins folder, or the matching
-  native library in ZPEX's native-plugins folder, and restart ZPE or ZPEX.
+  Install the matching native library in ZPE's native-plugins folder and restart ZPE.
 </p>
 
 <p>
   You can also download with the ZULE Package Manager by using:
 </p>
 <p>
-  <code>zpe --zule install plugin systeminfo</code>
+  <code>zpe --zule install zpe.lib.systeminfo</code>
 </p>
 
 <p>
