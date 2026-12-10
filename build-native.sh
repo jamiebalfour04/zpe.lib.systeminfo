@@ -25,6 +25,9 @@ if [ ! -f "$NATIVE_IMAGE" ] && command -v native-image >/dev/null 2>&1; then
   JAVA="$(command -v java)"
   JAVAC="$(command -v javac)"
 fi
+if [ ! -f "$NATIVE_IMAGE" ] && command -v native-image.cmd >/dev/null 2>&1; then
+  NATIVE_IMAGE="$(command -v native-image.cmd)"
+fi
 if [ ! -f "$NATIVE_IMAGE" ]; then
   printf 'GraalVM native-image was not found. Set GRAAL_HOME or GRAALVM_HOME.\n' >&2
   exit 1
@@ -49,6 +52,7 @@ done
   -cp "$CP" \
   -H:ConfigurationFileDirectories="$BUILD_DIR/metadata" \
   -H:+UnlockExperimentalVMOptions \
+  -H:-CheckToolchain \
   -H:Path="$BUILD_DIR" \
   -H:Name=zpe.lib.systeminfo \
   -H:IncludeResources='META-INF/services/.*' \

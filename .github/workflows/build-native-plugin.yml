@@ -3,6 +3,17 @@ name: Build native ZPEX plugin
 on:
   push:
   workflow_dispatch:
+    inputs:
+      target_os:
+        description: Build one target or all native plugin targets
+        required: false
+        default: all
+        type: choice
+        options:
+          - all
+          - macos
+          - windows
+          - linux
 
 jobs:
   build:
@@ -12,14 +23,17 @@ jobs:
       matrix:
         include:
           - name: macOS ARM64 dylib
-            os: macos-14
+            target: macos
+            os: macos-15
             artifact: zpe-lib-systeminfo-macos-arm64
             output: build/native/zpe.lib.systeminfo.dylib
           - name: Windows x64 DLL
+            target: windows
             os: windows-2022
             artifact: zpe-lib-systeminfo-windows-x64
             output: build/native/zpe.lib.systeminfo.dll
           - name: Linux x64 shared library
+            target: linux
             os: ubuntu-24.04
             artifact: zpe-lib-systeminfo-linux-x64
             output: build/native/zpe.lib.systeminfo.so
@@ -28,9 +42,11 @@ jobs:
 
     steps:
       - name: Check out zpe.lib.systeminfo
+        if: ${{ inputs.target_os == '' || inputs.target_os == 'all' || inputs.target_os == matrix.target }}
         uses: actions/checkout@v5
 
       - name: Set up GraalVM Native Image
+        if: ${{ inputs.target_os == '' || inputs.target_os == 'all' || inputs.target_os == matrix.target }}
         uses: graalvm/setup-graalvm@v1
         with:
           version: "25.0"
@@ -39,7 +55,7 @@ jobs:
           native-image-job-reports: "true"
 
       - name: Enable the MSVC x64 toolchain
-        if: runner.os == 'Windows'
+        if: ${{ (inputs.target_os == '' || inputs.target_os == 'all' || inputs.target_os == matrix.target) && runner.os == 'Windows' }}
         shell: pwsh
         run: |
           & "${env:ProgramFiles}\Microsoft Visual Studio\2022\Enterprise\Common7\Tools\Launch-VsDevShell.ps1" -Arch amd64 -HostArch amd64
@@ -49,20 +65,24 @@ jobs:
           "LIBPATH=$env:LIBPATH" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Download OSHI dependencies
+        if: ${{ inputs.target_os == '' || inputs.target_os == 'all' || inputs.target_os == matrix.target }}
         shell: bash
         run: ./download-native-dependencies.sh build/native-dependencies
 
       - name: Build native system information plugin
+        if: ${{ inputs.target_os == '' || inputs.target_os == 'all' || inputs.target_os == matrix.target }}
         shell: bash
         env:
           ZPE_DEPENDENCY_DIR: build/native-dependencies
         run: ./build-native.sh
 
       - name: Verify native plugin
+        if: ${{ inputs.target_os == '' || inputs.target_os == 'all' || inputs.target_os == matrix.target }}
         shell: bash
         run: test -f "${{ matrix.output }}"
 
       - name: Upload native plugin
+        if: ${{ inputs.target_os == '' || inputs.target_os == 'all' || inputs.target_os == matrix.target }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
@@ -73,6 +93,7 @@ jobs:
   package:
     name: Package and deploy zpe.lib.systeminfo.zip
     needs: build
+    if: ${{ inputs.target_os == '' || inputs.target_os == 'all' }}
     runs-on: ubuntu-24.04
 
     steps:
