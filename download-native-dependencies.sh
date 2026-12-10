@@ -9,7 +9,7 @@ download() {
   local group_path="${group//.//}"
   local file="$artifact-$version.jar"
   if [ ! -f "$DESTINATION/$file" ]; then
-    curl --retry 8 --retry-all-errors --retry-delay 5 -fL "https://repo1.maven.org/maven2/$group_path/$artifact/$version/$file" -o "$DESTINATION/$file"
+    curl --retry 8 --retry-all-errors --retry-delay 5 -fL "https://repo.maven.apache.org/maven2/$group_path/$artifact/$version/$file" -o "$DESTINATION/$file"
   fi
 }
 
